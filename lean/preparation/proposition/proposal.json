@@ -1,0 +1,141 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $A\\subseteq\\mathbb{Z}_{>0}$, and let $M_A$ be the set of positive multiples of members of $A$.",
+      "id": "positive-domain",
+      "lean_fragment": "∀ A : Set ℕ,\n  (∀ a ∈ A, 0 < a) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$M_A=\\{n\\in\\mathbb{Z}_{>0}: a\\mid n \\text{ for some } a\\in A\\}.$$",
+      "id": "positive-multiples",
+      "lean_fragment": "    let multiples : Set ℕ := {n | 0 < n ∧ ∃ a ∈ A, a ∣ n}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The set $A$ is called a Behrend sequence if $M_A$ has natural density one, meaning that along positive integers $x$,\n\n$$\\lim_{x\\to\\infty}\\frac{\\lvert M_A\\cap\\{1,\\ldots,x\\}\\rvert}{x}=1.$$",
+      "id": "natural-density",
+      "lean_fragment": "    let densityOne : Prop :=\n      Filter.Tendsto\n        (fun x : ℕ => (Set.ncard (multiples ∩ Set.Icc 1 x) : ℝ) / (x : ℝ))\n        Filter.atTop (nhds (1 : ℝ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "List the primes as $p_1<p_2<\\cdots$. For a positive integer $n$, let $v_p(n)$ be the exponent of $p$ in $n$. For $j\\ge 0$, define the projection onto the first $j$ primes by\n\n$$\\pi_j(n)=\\prod_{i=1}^{j}p_i^{v_{p_i}(n)}.$$",
+      "id": "prime-prefix",
+      "lean_fragment": "    let prime : ℕ → ℕ := Nat.nth Nat.Prime\n    let primePrefix := fun (j n : ℕ) =>\n      (Finset.range j).prod (fun i => prime i ^ (Nat.factorization n) (prime i))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $0\\le r\\le s$, let $H_{r,s}$ be the set of positive integers whose prime factors are among the $p_i$ with $r<i\\le s$, and put",
+      "id": "prime-support",
+      "lean_fragment": "    let supported := fun (r s n : ℕ) =>\n      0 < n ∧ ∀ i : ℕ, prime i ∣ n → r ≤ i ∧ i < s",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $0\\le r\\le s$, let $H_{r,s}$ be the set of positive integers whose prime factors are among the $p_i$ with $r<i\\le s$, and put\n\n$$Q_{r,s}=\\prod_{r<i\\le s}\\left(1-\\frac{1}{p_i}\\right).$$\n\nThe integer $1$ belongs to every $H_{r,s}$, and an empty product equals $1$.",
+      "id": "block-weight",
+      "lean_fragment": "    let blockWeight := fun (r s : ℕ) =>\n      (Finset.Ico r s).prod (fun i => 1 - (1 : ℝ) / (prime i : ℝ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An admissible family consists of cutoffs $0\\le\\ell_0<\\ell_1<\\cdots$ and finite sets $S_k$ of positive integers indexed by $k\\ge 0$, with $S_0=\\{1\\}$. At every level $k\\ge1$ the following conditions hold.",
+      "id": "cutoffs-root",
+      "lean_fragment": "    let admissible := fun (cuts : ℕ → ℕ) (levels : ℕ → Finset ℕ) =>\n      StrictMono cuts ∧ levels 0 = {1} ∧\n        ∀ k : ℕ,",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. The set $S_k$ is closed under taking positive divisors and satisfies $S_k\\subseteq H_{\\ell_0,\\ell_k}$.",
+      "id": "divisor-closure",
+      "lean_fragment": "          (∀ n ∈ levels (k + 1),\n            supported (cuts 0) (cuts (k + 1)) n ∧\n              (∀ d : ℕ, d ∣ n → d ∈ levels (k + 1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. The projection sends $S_k$ into the previous level, that is, $\\pi_{\\ell_{k-1}}(S_k)\\subseteq S_{k-1}$.",
+      "id": "projection",
+      "lean_fragment": "          (∀ n ∈ levels (k + 1),\n            supported (cuts 0) (cuts (k + 1)) n ∧\n              (∀ d : ℕ, d ∣ n → d ∈ levels (k + 1)) ∧\n              primePrefix (cuts k) n ∈ levels k) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "3. For each $m\\in S_{k-1}$, the permitted multipliers form the finite set\n\n$$F_k(m)=\\{n\\in H_{\\ell_{k-1},\\ell_k}:mn\\in S_k\\}.$$",
+      "id": "exact-fiber",
+      "lean_fragment": "          (∀ m ∈ levels k, ∃ fiber : Finset ℕ,\n            (∀ n : ℕ, n ∈ fiber ↔\n              supported (cuts k) (cuts (k + 1)) n ∧ m * n ∈ levels (k + 1)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "   Its reciprocal sum satisfies\n\n$$Q_{\\ell_{k-1},\\ell_k}\\sum_{n\\in F_k(m)}\\frac{1}{n}\\ \\ge\\ 1-2^{-k-2}.$$",
+      "id": "reciprocal-mass",
+      "lean_fragment": "          (∀ m ∈ levels k, ∃ fiber : Finset ℕ,\n            (∀ n : ℕ, n ∈ fiber ↔\n              supported (cuts k) (cuts (k + 1)) n ∧ m * n ∈ levels (k + 1)) ∧\n            blockWeight (cuts k) (cuts (k + 1)) *\n              fiber.sum (fun n => (1 : ℝ) / (n : ℝ)) ≥\n              1 - (1 : ℝ) / (2 : ℝ) ^ (k + 3))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that $A$ is a Behrend sequence if and only if $A$ meets at least one level of every admissible family $(\\ell_k,S_k)_{k\\ge 0}$ defined below. In other words, $A\\cap\\bigcup_{k\\ge 0}S_k\\ne\\varnothing$ holds for every such family.",
+      "id": "universal-equivalence",
+      "lean_fragment": "    densityOne ↔\n      ∀ (cuts : ℕ → ℕ) (levels : ℕ → Finset ℕ), admissible cuts levels →\n        ∃ k : ℕ, ∃ a ∈ A, a ∈ levels k",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f591ed57f911efbdf04bc0892c6c4c60b869428f",
+  "reading": {
+    "en": {
+      "contribution": "The proposition gives a concrete test for arbitrary positive integer sets. It says that the set of multiples has natural density one exactly when every admissible family has a level meeting the original set. Each step in a family is specified by finite prime factorization, projection and weighted reciprocal sums.",
+      "credit": "Paul Erdős posed the question in 1979. Will Howe, Grant Huffman, Jensen Kohlmeyer and Liam Kruer gave the criterion and proved both directions in version 1 of their preprint and its companion formalization. They use the classical finite approximation theorem of Davenport and Erdős.",
+      "motivation": "Erdős asked for a criterion that decides when almost every positive integer is divisible by a member of a given sequence. The question extends the familiar reciprocal sum criterion for sets of primes to arbitrary sets of positive integers.",
+      "statement": "Let $A\\subseteq\\mathbb{Z}_{>0}$, and let $M_A$ be the set of positive multiples of members of $A$.\n\n$$M_A=\\{n\\in\\mathbb{Z}_{>0}: a\\mid n \\text{ for some } a\\in A\\}.$$\n\nThe set $A$ is called a Behrend sequence if $M_A$ has natural density one, meaning that along positive integers $x$,\n\n$$\\lim_{x\\to\\infty}\\frac{\\lvert M_A\\cap\\{1,\\ldots,x\\}\\rvert}{x}=1.$$\n\nShow that $A$ is a Behrend sequence if and only if $A$ meets at least one level of every admissible family $(\\ell_k,S_k)_{k\\ge 0}$ defined below. In other words, $A\\cap\\bigcup_{k\\ge 0}S_k\\ne\\varnothing$ holds for every such family.",
+      "title": "Erdős Problem 691 on a criterion for Behrend sequences"
+    },
+    "zh": {
+      "contribution": "这个命题给出适用于任意正整数集合的具体判据。倍数集具有自然密度一，当且仅当每个容许族都有一层与原集合相交。容许族每一层的条件由有限的素因数分解、投影及加权倒数和确定。",
+      "credit": "Paul Erdős 于 1979 年提出原问。Will Howe、Grant Huffman、Jensen Kohlmeyer 和 Liam Kruer 在预印本第 1 版及配套形式化中给出判据并证明两个方向，使用了 Davenport 和 Erdős 的经典有限逼近定理。",
+      "motivation": "Erdős 问怎样判定几乎每个正整数都能被给定序列中的某一项整除。这把素数集合已有的倒数和判据推广到任意正整数集合。",
+      "statement": "给定正整数集合 $A\\subseteq\\mathbb{Z}_{>0}$，记 $M_A$ 为其中元素的所有正整数倍所组成的集合。\n\n$$M_A=\\{n\\in\\mathbb{Z}_{>0}:\\exists a\\in A,\\ a\\mid n\\}.$$\n\n若 $M_A$ 的自然密度为一，就称 $A$ 为贝伦德数列。这里的自然密度为一是指沿正整数 $x$ 有\n\n$$\\lim_{x\\to\\infty}\\frac{\\lvert M_A\\cap\\{1,\\ldots,x\\}\\rvert}{x}=1.$$\n\n证明 $A$ 是贝伦德数列，当且仅当对下文定义的每个容许族 $(\\ell_k,S_k)_{k\\ge 0}$，$A$ 都与该族的至少一层相交，即 $A\\cap\\bigcup_{k\\ge 0}S_k\\ne\\varnothing$。",
+      "title": "Erdős 第 691 题中的贝伦德数列判据"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-042027-AF27-DivisorClosedCriterionForBehrendSequences",
+  "review_scope": {
+    "boundary_cases": "根层包含一。空前缀和空乘积为一，等端点支持集只有一。有限集合与空集合均在域中，密度在正整数尾部求极限。",
+    "correspondence": {
+      "conclusion": "每个正整数集合的自然倍数密度为一，等价于每个容许族存在一层及一个同时属于该层和集合的元素。",
+      "correspondence": "Lean 在共同的自然数域中对 A 和任意族量化，对密度比值及块权重用实数。递推索引由纸本第 k 加一层改为 Lean 的第 k 至 k 加一层，阈值同步改写。",
+      "definitions": "倍数集、自然密度、前缀投影、支持块、块权重和乘子集合分别对应式（1.1）至（1.6）。一基素数索引的开闭块对应零基的 Finset.Ico。",
+      "hypotheses": "A 的每个成员为正。族由非负严格递增截点、从单集一出发的有限层、支持、约数封闭、投影和逐父节点的完整纤维质量约束给出。",
+      "reviewer": "site-review-h7scwl2G-jmT2z2s9t9IRMoYkvdRkPw-V26zP5lSxwo",
+      "scope": "覆盖 Erdős 第 691 题主问与预印本的一般性双向判据。稀疏分块宽度的幂次阈值另有假设及问法，此目标不给阈值。",
+      "source_statement": "Erdős 在 Astérisque 61（1979）印本第 77 页式（4）之后寻求一般倍数集自然密度一的必要充分条件。冻结稿具体采用预印本第 1 版定理 1.1 的全称双条件。"
+    },
+    "dependencies": "目标直接导入 Mathlib 并在文件内定义判据。书面证明用 Davenport–Erdős 有限逼近和独立赋值。固定外部 Lean 的算术桥、有限计数和余终截点对应需在本站的实际证明提交中核验。",
+    "domains": "A 为任意正整数子集，截点和层号为自然数。层与纤维为有限自然数集合，由根层与支持条件保证正性。比值、权重和倒数和取实数。",
+    "nonvacuity": "一属于 A 时两侧成立。容许族可按每步加入一个素数、在第 i 个新素数上保留指数零到 i 加一来构造，遗漏质量至多二的 i 加二次方的倒数。空 A 与单集二有实际的避开族。",
+    "preparer": "site-publication-f591ed57f911efbdf04bc0892c6c4c60b869428f",
+    "reviewer": "site-review-h7scwl2G-jmT2z2s9t9IRMoYkvdRkPw-V26zP5lSxwo",
+    "source_sha256": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d",
+    "target_digest": "8a16909d739c984c9a6523124edaf739334de67077246d8b199eccee0672cc34"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Paul Erdős"
+    ],
+    "locator": "Astérisque 61 (1979), printed page 77, paragraph after equation (4) on the necessary and sufficient condition for general sets of multiples to have density one.",
+    "path": "README.md",
+    "prior_credit": "Paul Erdős posed the question. Will Howe, Grant Huffman, Jensen Kohlmeyer and Liam Kruer state and prove the divisor-closed criterion in version 1 of their preprint, Theorem 1.1 and Definition 1.2.",
+    "revision": "f591ed57f911efbdf04bc0892c6c4c60b869428f",
+    "sha256": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d"
+  },
+  "source_digest": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d",
+  "sources": {
+    "README.md": {
+      "sha256": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop := (\n∀ A : Set ℕ,\n  (∀ a ∈ A, 0 < a) →\n    let prime : ℕ → ℕ := Nat.nth Nat.Prime\n    let primePrefix := fun (j n : ℕ) =>\n      (Finset.range j).prod (fun i => prime i ^ (Nat.factorization n) (prime i))\n    let supported := fun (r s n : ℕ) =>\n      0 < n ∧ ∀ i : ℕ, prime i ∣ n → r ≤ i ∧ i < s\n    let blockWeight := fun (r s : ℕ) =>\n      (Finset.Ico r s).prod (fun i => 1 - (1 : ℝ) / (prime i : ℝ))\n    let admissible := fun (cuts : ℕ → ℕ) (levels : ℕ → Finset ℕ) =>\n      StrictMono cuts ∧ levels 0 = {1} ∧\n        ∀ k : ℕ,\n          (∀ n ∈ levels (k + 1),\n            supported (cuts 0) (cuts (k + 1)) n ∧\n              (∀ d : ℕ, d ∣ n → d ∈ levels (k + 1)) ∧\n              primePrefix (cuts k) n ∈ levels k) ∧\n          (∀ m ∈ levels k, ∃ fiber : Finset ℕ,\n            (∀ n : ℕ, n ∈ fiber ↔\n              supported (cuts k) (cuts (k + 1)) n ∧ m * n ∈ levels (k + 1)) ∧\n            blockWeight (cuts k) (cuts (k + 1)) *\n              fiber.sum (fun n => (1 : ℝ) / (n : ℝ)) ≥\n              1 - (1 : ℝ) / (2 : ℝ) ^ (k + 3))\n    let multiples : Set ℕ := {n | 0 < n ∧ ∃ a ∈ A, a ∣ n}\n    let densityOne : Prop :=\n      Filter.Tendsto\n        (fun x : ℕ => (Set.ncard (multiples ∩ Set.Icc 1 x) : ℝ) / (x : ℝ))\n        Filter.atTop (nhds (1 : ℝ))\n    densityOne ↔\n      ∀ (cuts : ℕ → ℕ) (levels : ℕ → Finset ℕ), admissible cuts levels →\n        ∃ k : ℕ, ∃ a ∈ A, a ∈ levels k\n)\n",
+    "state": "preparing",
+    "target_digest": "8a16909d739c984c9a6523124edaf739334de67077246d8b199eccee0672cc34"
+  },
+  "target_id": "proposition"
+}

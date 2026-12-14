@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "8a16909d739c984c9a6523124edaf739334de67077246d8b199eccee0672cc34",
-      "source": {
-        "revision": "f591ed57f911efbdf04bc0892c6c4c60b869428f",
-        "path": "README.md",
-        "sha256": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d",
-        "authors": [
-          "Paul Erdős"
-        ],
-        "locator": "Astérisque 61 (1979), printed page 77, paragraph after equation (4) on the necessary and sufficient condition for general sets of multiples to have density one.",
-        "prior_credit": "Paul Erdős posed the question. Will Howe, Grant Huffman, Jensen Kohlmeyer and Liam Kruer state and prove the divisor-closed criterion in version 1 of their preprint, Theorem 1.1 and Definition 1.2."
-      },
       "reading": {
         "en": {
           "statement": "Let $A\\subseteq\\mathbb{Z}_{>0}$, and let $M_A$ be the set of positive multiples of members of $A$.\n\n$$M_A=\\{n\\in\\mathbb{Z}_{>0}: a\\mid n \\text{ for some } a\\in A\\}.$$\n\nThe set $A$ is called a Behrend sequence if $M_A$ has natural density one, meaning that along positive integers $x$,\n\n$$\\lim_{x\\to\\infty}\\frac{\\lvert M_A\\cap\\{1,\\ldots,x\\}\\rvert}{x}=1.$$\n\nShow that $A$ is a Behrend sequence if and only if $A$ meets at least one level of every admissible family $(\\ell_k,S_k)_{k\\ge 0}$ defined below. In other words, $A\\cap\\bigcup_{k\\ge 0}S_k\\ne\\varnothing$ holds for every such family.",
@@ -35,7 +23,43 @@
           "title": "Erdős 第 691 题中的贝伦德数列判据",
           "value": "这个命题给出任意正整数集合的倍数集具有自然密度一的具体判据。容许族的各层可通过约数封闭性、素因子的范围、投影和有限倒数和来检验。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "根层包含一。空前缀和空乘积为一，等端点支持集只有一。有限集合与空集合均在域中，密度在正整数尾部求极限。",
+        "correspondence": {
+          "conclusion": "每个正整数集合的自然倍数密度为一，等价于每个容许族存在一层及一个同时属于该层和集合的元素。",
+          "correspondence": "Lean 在共同的自然数域中对 A 和任意族量化，对密度比值及块权重用实数。递推索引由纸本第 k 加一层改为 Lean 的第 k 至 k 加一层，阈值同步改写。",
+          "definitions": "倍数集、自然密度、前缀投影、支持块、块权重和乘子集合分别对应式（1.1）至（1.6）。一基素数索引的开闭块对应零基的 Finset.Ico。",
+          "hypotheses": "A 的每个成员为正。族由非负严格递增截点、从单集一出发的有限层、支持、约数封闭、投影和逐父节点的完整纤维质量约束给出。",
+          "reviewer": "site-review-h7scwl2G-jmT2z2s9t9IRMoYkvdRkPw-V26zP5lSxwo",
+          "scope": "覆盖 Erdős 第 691 题主问与预印本的一般性双向判据。稀疏分块宽度的幂次阈值另有假设及问法，此目标不给阈值。",
+          "source_statement": "Erdős 在 Astérisque 61（1979）印本第 77 页式（4）之后寻求一般倍数集自然密度一的必要充分条件。冻结稿具体采用预印本第 1 版定理 1.1 的全称双条件。"
+        },
+        "dependencies": "目标直接导入 Mathlib 并在文件内定义判据。书面证明用 Davenport–Erdős 有限逼近和独立赋值。固定外部 Lean 的算术桥、有限计数和余终截点对应需在本站的实际证明提交中核验。",
+        "domains": "A 为任意正整数子集，截点和层号为自然数。层与纤维为有限自然数集合，由根层与支持条件保证正性。比值、权重和倒数和取实数。",
+        "evidence": {
+          "audit_sha256": "2d89215b98ad2dcbcc000a5b2665de400ae7347ea9e2ffd612a16aebcd9bbf6b",
+          "owner_pull_request": 1,
+          "proposal_sha256": "5265d24641c1696337feb269f197b3594f40666b0a969a0b7ee8908058db9799"
+        },
+        "nonvacuity": "一属于 A 时两侧成立。容许族可按每步加入一个素数、在第 i 个新素数上保留指数零到 i 加一来构造，遗漏质量至多二的 i 加二次方的倒数。空 A 与单集二有实际的避开族。",
+        "preparer": "site-publication-f591ed57f911efbdf04bc0892c6c4c60b869428f",
+        "reviewer": "site-review-h7scwl2G-jmT2z2s9t9IRMoYkvdRkPw-V26zP5lSxwo",
+        "source_sha256": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d",
+        "target_digest": "8a16909d739c984c9a6523124edaf739334de67077246d8b199eccee0672cc34"
+      },
+      "source": {
+        "authors": [
+          "Paul Erdős"
+        ],
+        "locator": "Astérisque 61 (1979), printed page 77, paragraph after equation (4) on the necessary and sufficient condition for general sets of multiples to have density one.",
+        "path": "README.md",
+        "prior_credit": "Paul Erdős posed the question. Will Howe, Grant Huffman, Jensen Kohlmeyer and Liam Kruer state and prove the divisor-closed criterion in version 1 of their preprint, Theorem 1.1 and Definition 1.2.",
+        "revision": "f591ed57f911efbdf04bc0892c6c4c60b869428f",
+        "sha256": "6cf5a545e683ced643caa98add640f430109519bc0a7c5b2d6d51d1f0dca585d"
+      },
+      "state": "ready",
+      "target_digest": "8a16909d739c984c9a6523124edaf739334de67077246d8b199eccee0672cc34"
     }
   }
 }
